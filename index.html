@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Obsession</title>
+<meta name="theme-color" content="#060608">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Obsession">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060608; --bg2:#0D0D11; --text:#F5F1E9; --muted:rgba(245,241,233,.58); --faint:rgba(245,241,233,.34);
+  --line:rgba(255,255,255,.09); --glass:rgba(22,22,26,.55); --glass-hi:rgba(255,255,255,.07);
+  --gold:#E4C892; --gold-deep:#B48D57; --gold-grad:linear-gradient(135deg,#F3DDB0 0%,#E0BE84 45%,#B48D57 100%);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --serif:'Instrument Serif',ui-serif,Georgia,serif; --sans:Inter,-apple-system,system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overscroll-behavior:none;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+.view{position:fixed;inset:0;display:flex;flex-direction:column;transition:transform .55s var(--ease),opacity .45s var(--ease)}
+.view.hidden{pointer-events:none;opacity:0}
+.sheet.hidden{transform:translateY(6%)}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--line)}
+.icon-btn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none;transition:transform .2s var(--ease),background .2s}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn.on{background:rgba(228,200,146,.22);border-color:rgba(228,200,146,.45);color:var(--gold)}
+.gold-btn{height:56px;border-radius:28px;background:var(--gold-grad);color:#1A140B;font-weight:600;font-size:16px;letter-spacing:.2px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 30px -8px rgba(228,200,146,.45),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s var(--ease)}
+.gold-btn:active,.ghost-btn:active{transform:scale(.97)}
+.ghost-btn{height:56px;border-radius:28px;font-weight:500;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s var(--ease)}
+.eyebrow{font-size:11px;letter-spacing:3.2px;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* ---------- Library ---------- */
+#lib{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 60% at 85% -10%,rgba(228,200,146,.13),transparent 60%),radial-gradient(90% 50% at -10% 30%,rgba(120,110,255,.07),transparent 60%),var(--bg)}
+.lib-inner{padding:calc(var(--st) + 18px) 22px calc(var(--sb) + 130px)}
+.lib-top{display:flex;align-items:center;justify-content:space-between;height:44px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:28px;height:28px;border-radius:9px;background:var(--gold-grad);display:grid;place-items:center;box-shadow:0 4px 14px -4px rgba(228,200,146,.6)}
+.brand-name{font-family:var(--serif);font-size:24px;letter-spacing:.3px}
+h1.hero{font-family:var(--serif);font-weight:400;font-size:48px;line-height:1.02;letter-spacing:-.5px;margin:34px 0 12px}
+h1.hero i{color:var(--gold)}
+.lede{color:var(--muted);font-size:15px;line-height:1.5;margin:0 0 26px;max-width:320px}
+.import-card{position:relative;width:100%;border-radius:26px;padding:22px;display:flex;align-items:center;gap:16px;text-align:left;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(228,200,146,.28);transition:transform .25s var(--ease)}
+.import-card:active{transform:scale(.98)}
+.import-card::after{content:"";position:absolute;inset:-40% -10% auto auto;width:220px;height:220px;background:radial-gradient(circle,rgba(228,200,146,.25),transparent 65%);pointer-events:none}
+.import-ico{width:54px;height:54px;border-radius:18px;background:var(--gold-grad);display:grid;place-items:center;flex:none;color:#1A140B}
+.import-t{font-size:17px;font-weight:600;margin-bottom:4px}
+.import-s{font-size:13px;color:var(--muted);line-height:1.4}
+.sec-row{display:flex;justify-content:space-between;align-items:baseline;margin:34px 2px 14px}
+.text-btn{font-size:14px;color:var(--gold);font-weight:500;min-height:44px;padding:0 4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:radial-gradient(80% 60% at 50% 100%,rgba(228,200,146,.18),transparent 70%),linear-gradient(180deg,#17171C,#0E0E12);border:1px solid var(--line);animation:rise .6s var(--ease) both;transition:transform .25s var(--ease)}
+.card:active{transform:scale(.97)}
+.card img{position:absolute;inset:8% 6% 0;width:88%;height:92%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+.card .nm{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(6,6,8,.85));font-size:13px;font-weight:500;text-align:left}
+.card .del{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:16px;background:rgba(10,10,12,.7);display:none;place-items:center;border:1px solid rgba(255,255,255,.15)}
+.editing .card .del{display:grid}
+.editing .card{animation:wiggle .35s ease-in-out infinite alternate}
+.empty{border:1px dashed rgba(255,255,255,.14);border-radius:22px;padding:34px 22px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.empty b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;color:var(--text);margin-bottom:6px}
+.dock{position:fixed;left:22px;right:22px;bottom:calc(var(--sb) + 18px);z-index:5}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes wiggle{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+
+/* ---------- Import sheet ---------- */
+#imp{background:var(--bg);padding:calc(var(--st) + 6px) 18px calc(var(--sb) + 16px);gap:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.bar-title{font-family:var(--serif);font-size:24px}
+.stage{position:relative;flex:1;min-height:0;border-radius:30px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(70% 55% at 50% 100%,rgba(228,200,146,.2),transparent 70%),#0E0E12}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.stage .orig{object-fit:cover}
+.checker{position:absolute;inset:0;opacity:.35;background-image:conic-gradient(#1b1b20 25%,#121216 0 50%,#1b1b20 0 75%,#121216 0);background-size:22px 22px}
+.scan{position:absolute;inset:0;pointer-events:none;display:none}
+.busy .scan{display:block}
+.scan::before{content:"";position:absolute;left:0;right:0;height:38%;top:-38%;background:linear-gradient(180deg,transparent,rgba(228,200,146,.28) 85%,rgba(243,221,176,.95));animation:sweep 1.8s var(--ease) infinite;mix-blend-mode:screen}
+@keyframes sweep{to{top:100%}}
+.status{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);height:38px;padding:0 16px;border-radius:19px;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+.seg{display:flex;padding:4px;border-radius:16px;gap:4px;align-self:center}
+.seg button{height:36px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:500;color:var(--muted);transition:all .25s var(--ease)}
+.seg button.on{background:rgba(255,255,255,.92);color:#111}
+.field{height:54px;border-radius:18px;padding:0 18px;display:flex;align-items:center;gap:12px}
+.field label{font-size:13px;color:var(--muted);flex:none}
+.field input{flex:1;background:none;border:0;outline:0;font-size:16px;-webkit-user-select:text;user-select:text;text-align:right}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+[disabled]{opacity:.4;pointer-events:none}
+
+/* ---------- Camera ---------- */
+#lib{z-index:1}#cam{z-index:10;background:#000;overflow:hidden}#imp{z-index:15}
+#stage{position:absolute;inset:0;touch-action:none;overflow:hidden}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#video.mirror{transform:scaleX(-1)}
+#ovl{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
+#ovl img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .25s}
+#ovl.flip img{transform:scaleX(-1)}
+.thirds{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:
+ linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
+ linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.thirds.on{opacity:1}
+.scrim-t{position:absolute;left:0;right:0;top:0;height:160px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+.scrim-b{position:absolute;left:0;right:0;bottom:0;height:280px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.cam-top{position:absolute;left:14px;right:14px;top:calc(var(--st) + 8px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chip{height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.modes{position:absolute;left:50%;top:calc(var(--st) + 64px);transform:translateX(-50%);display:flex;padding:3px;border-radius:15px;gap:2px}
+.modes button{white-space:nowrap;height:32px;padding:0 13px;border-radius:12px;font-size:12px;font-weight:600;letter-spacing:.3px;color:rgba(255,255,255,.7)}
+.modes button.on{background:rgba(255,255,255,.92);color:#111}
+.side{position:absolute;right:12px;top:50%;transform:translateY(-58%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.vslider{position:relative;width:52px;height:230px;border-radius:26px;overflow:hidden;touch-action:none}
+.vfill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(228,200,146,.55),rgba(243,221,176,.25));transition:height .08s}
+.vtop{position:absolute;top:14px;left:0;right:0;display:grid;place-items:center;pointer-events:none}
+.vval{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;pointer-events:none;font-variant-numeric:tabular-nums}
+.cam-bottom{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 18px);display:flex;flex-direction:column;gap:18px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 20px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;width:52px;height:66px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.12);scroll-snap-align:center;transition:all .25s var(--ease)}
+.strip button.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(228,200,146,.25)}
+.strip img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.strip .add{display:grid;place-items:center;color:var(--gold);border-style:dashed}
+.shoot-row{display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.shutter{width:82px;height:82px;border-radius:41px;padding:6px;background:conic-gradient(from 210deg,#F3DDB0,#B48D57,#F3DDB0,#B48D57,#F3DDB0);transition:transform .15s var(--ease)}
+.shutter span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;border:3px solid #000}
+.shutter:active{transform:scale(.92)}
+.last{width:52px;height:52px;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
+.last img{width:100%;height:100%;object-fit:cover}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:150px;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.5);pointer-events:none;opacity:0}
+.count.go{animation:pop 1s var(--ease)}
+@keyframes pop{0%{opacity:0;transform:scale(1.4)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+.hint{position:absolute;left:50%;top:calc(var(--st) + 112px);transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.75);padding:7px 12px;border-radius:12px;white-space:nowrap;transition:opacity .6s}
+.cam-msg{position:absolute;left:24px;right:24px;top:38%;padding:24px;border-radius:24px;text-align:center;font-size:14px;line-height:1.5;color:var(--muted);display:none}
+.cam-msg b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;color:var(--text);margin-bottom:6px}
+
+/* ---------- Preview ---------- */
+#prev{background:#060608;padding:calc(var(--st) + 6px) 18px calc(var(--sb) + 16px);gap:14px;z-index:20}
+#prev .shot{flex:1;min-height:0;border-radius:26px;overflow:hidden;background:#000;display:grid;place-items:center}
+#prev .shot img{max-width:100%;max-height:100%;object-fit:contain;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 120px);transform:translate(-50%,20px);padding:12px 18px;border-radius:16px;font-size:14px;opacity:0;transition:all .4s var(--ease);z-index:50;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- ================= LIBRARY ================= -->
+<section id="lib" class="view">
+  <div class="lib-inner">
+    <div class="lib-top">
+      <div class="brand">
+        <div class="brand-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A140B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.5" r="3"/><path d="M6 21c.5-5 2.8-8 6-8s5.5 3 6 8"/></svg></div>
+        <span class="brand-name">Obsession</span>
+      </div>
+      <span class="eyebrow">Pose Studio</span>
+    </div>
+    <h1 class="hero">Strike the<br><i>exact</i> pose.</h1>
+    <p class="lede">Pick any photo. Obsession lifts the person out and floats them over your camera, so you can match every angle.</p>
+
+    <button class="import-card" id="importBtn" aria-label="Import a pose from Photos">
+      <div class="import-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div>
+      <div>
+        <div class="import-t">Import from Photos</div>
+        <div class="import-s">The background is removed instantly, right on your iPhone.</div>
+      </div>
+    </button>
+
+    <div class="sec-row">
+      <span class="eyebrow" id="countLbl">Your poses</span>
+      <button class="text-btn" id="editBtn">Edit</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty"><b>Your collection is empty</b>Import a photo of a pose you love. It will live here, ready to shoot.</div>
+  </div>
+  <div class="dock">
+    <button class="gold-btn" id="openCam" style="width:100%">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H7l1.6-2h6.8L17 6h1.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>
+      Open Camera
+    </button>
+  </div>
+  <input type="file" id="file" accept="image/*" hidden>
+</section>
+
+<!-- ================= IMPORT ================= -->
+<section id="imp" class="view sheet hidden">
+  <div class="bar">
+    <button class="icon-btn glass" id="impClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="bar-title">New pose</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="stage" id="impStage">
+    <div class="checker" id="impChecker" style="opacity:0"></div>
+    <img class="orig" id="impOrig" alt="Original photo">
+    <img id="impCut" alt="Person cut out" style="opacity:0">
+    <div class="scan"></div>
+    <div class="status glass" id="impStatus"><span class="dot"></span><span id="impStatusT">Preparing</span></div>
+  </div>
+  <div class="seg glass" id="impSeg" style="visibility:hidden">
+    <button data-v="orig">Original</button>
+    <button data-v="cut" class="on">Cut-out</button>
+  </div>
+  <div class="field glass">
+    <label for="impName">Name</label>
+    <input id="impName" maxlength="28" autocomplete="off">
+  </div>
+  <div class="row">
+    <button class="ghost-btn glass" id="impSave" disabled>Save</button>
+    <button class="gold-btn" id="impShoot" disabled>Save &amp; Shoot</button>
+  </div>
+</section>
+
+<!-- ================= CAMERA ================= -->
+<section id="cam" class="view hidden">
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <div id="ovl"><img id="ovlCut" alt=""><img id="ovlLine" alt=""></div>
+    <div class="thirds" id="thirds"></div>
+  </div>
+  <div class="scrim-t"></div><div class="scrim-b"></div>
+  <div class="flash" id="flash"></div>
+  <div class="count" id="count"></div>
+  <div class="cam-msg glass" id="camMsg"></div>
+
+  <div class="cam-top">
+    <button class="icon-btn glass" id="camClose" aria-label="Back to library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="chip glass" id="poseChip">No pose</div>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn glass" id="timerBtn" aria-label="Self-timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></button>
+      <button class="icon-btn glass on" id="gridBtn" aria-label="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
+    </div>
+  </div>
+  <div class="modes glass" id="modes">
+    <button data-m="photo">Photo</button>
+    <button data-m="both" class="on">Both</button>
+    <button data-m="line">Line</button>
+  </div>
+  <div class="hint glass" id="hint">Drag to move · Pinch to resize · Double-tap to reset</div>
+
+  <div class="side">
+    <div class="vslider glass" id="vslider" role="slider" aria-label="Overlay opacity" aria-valuemin="0" aria-valuemax="100" tabindex="0">
+      <div class="vfill" id="vfill"></div>
+      <div class="vtop"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#fff"/></svg></div>
+      <div class="vval" id="vval">45%</div>
+    </div>
+    <button class="icon-btn glass" id="flipOvl" aria-label="Mirror pose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M8 7L3 12l5 5zM16 7l5 5-5 5z"/></svg></button>
+  </div>
+
+  <div class="cam-bottom">
+    <div class="strip" id="strip"></div>
+    <div class="shoot-row">
+      <button class="last" id="lastShot" aria-label="Last photo"></button>
+      <button class="shutter" id="shutter" aria-label="Take photo"><span></span></button>
+      <button class="icon-btn glass" id="flipCam" aria-label="Switch camera" style="width:52px;height:52px;border-radius:26px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 7.5h-2.5L16 5.5H8L6.5 7.5H4v12h16z"/><path d="M9 13.5a3 3 0 0 1 5.2-2.1M15 13.5a3 3 0 0 1-5.2 2.1M14.5 10v1.6h-1.6M9.5 17v-1.6h1.6"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PREVIEW ================= -->
+<section id="prev" class="view sheet hidden">
+  <div class="bar">
+    <button class="icon-btn glass" id="prevClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="bar-title">Your shot</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="shot"><img id="prevImg" alt="Captured photo"></div>
+  <p style="margin:0;text-align:center;font-size:12px;color:var(--faint)" id="prevTip">The pose overlay is never included in your photo.</p>
+  <div class="row">
+    <button class="ghost-btn glass" id="retake">Retake</button>
+    <button class="gold-btn" id="saveShot">Save to Photos</button>
+  </div>
+</section>
+
+<div class="toast glass" id="toast"></div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+
+/* ---------------- storage (IndexedDB) ---------------- */
+const DB = (() => {
+  let dbp;
+  const open = () => dbp ??= new Promise((res, rej) => {
+    const r = indexedDB.open('obsession', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('poses', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('poses', mode); const s = t.objectStore('poses'); const out = fn(s);
+    t.oncomplete = () => res(out?.result ?? out); t.onerror = () => rej(t.error); }); };
+  return {
+    all: () => tx('readonly', (s) => s.getAll()),
+    put: (p) => tx('readwrite', (s) => s.put(p)),
+    del: (id) => tx('readwrite', (s) => s.delete(id)),
+  };
+})();
+navigator.storage?.persist?.();
+
+let poses = [];          // {id,name,created,cut,line,thumb, urls}
+let current = null;      // active pose id
+const urlOf = (p) => p.urls ??= { cut: URL.createObjectURL(p.cut), line: URL.createObjectURL(p.line) };
+
+/* ---------------- views ---------------- */
+function show(id) { $(id).classList.remove('hidden'); }
+function hide(id) { $(id).classList.add('hidden'); }
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+
+/* ---------------- library ---------------- */
+let editing = false;
+function renderLib() {
+  const g = $('grid'); g.innerHTML = '';
+  $('empty').style.display = poses.length ? 'none' : 'block';
+  $('editBtn').style.visibility = poses.length ? 'visible' : 'hidden';
+  $('countLbl').textContent = poses.length ? `Your poses · ${poses.length}` : 'Your poses';
+  poses.forEach((p, i) => {
+    const b = document.createElement('div'); b.className = 'card'; b.style.animationDelay = `${i * 50}ms`;
+    b.innerHTML = `<img alt=""><div class="nm"></div><button class="del" aria-label="Delete pose"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    b.querySelector('img').src = urlOf(p).cut;
+    b.querySelector('.nm').textContent = p.name;
+    b.onclick = (e) => {
+      if (editing) { if (e.target.closest('.del')) removePose(p.id); return; }
+      current = p.id; openCamera();
+    };
+    g.appendChild(b);
+  });
+  $('lib').querySelector('.lib-inner').classList.toggle('editing', editing);
+  $('editBtn').textContent = editing ? 'Done' : 'Edit';
+}
+async function removePose(id) {
+  const p = poses.find((x) => x.id === id); if (!p) return;
+  await DB.del(id); if (p.urls) { URL.revokeObjectURL(p.urls.cut); URL.revokeObjectURL(p.urls.line); }
+  poses = poses.filter((x) => x.id !== id); if (current === id) current = poses[0]?.id ?? null;
+  if (!poses.length) editing = false; renderLib();
+}
+$('editBtn').onclick = () => { editing = !editing; renderLib(); };
+$('importBtn').onclick = () => $('file').click();
+$('openCam').onclick = () => { if (!current && poses[0]) current = poses[0].id; openCamera(); };
+
+/* ---------------- segmentation ---------------- */
+let segP;
+function getSegmenter() {
+  return segP ??= (async () => {
+    const { FilesetResolver, ImageSegmenter } = await import('./vendor/vision_bundle.mjs');
+    const fs = await FilesetResolver.forVisionTasks(new URL('./vendor/wasm', location.href).href);
+    const make = (delegate) => ImageSegmenter.createFromOptions(fs, {
+      baseOptions: { modelAssetPath: MODEL_URL, delegate }, runningMode: 'IMAGE',
+      outputCategoryMask: false, outputConfidenceMasks: true });
+    try { return await make('GPU'); } catch { return await make('CPU'); }
+  })().catch((e) => { segP = null; throw e; });
+}
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+async function loadImage(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image(); img.decoding = 'async'; img.src = url; await img.decode();
+  return { img, url };
+}
+function toCanvas(src, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(src.naturalWidth || src.width, src.naturalHeight || src.height));
+  const w = Math.round((src.naturalWidth || src.width) * s), h = Math.round((src.naturalHeight || src.height) * s);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h); return c;
+}
+const toBlob = (c, type = 'image/png', q) => new Promise((r) => c.toBlob(r, type, q));
+
+async function cutOut(img) {
+  const seg = await getSegmenter();
+  const src = toCanvas(img, 1600); const w = src.width, h = src.height;
+  const res = seg.segment(src);
+  const bg = res.confidenceMasks[0]; const mw = bg.width, mh = bg.height; const f = bg.getAsFloat32Array();
+  const md = new ImageData(mw, mh); let minX = mw, minY = mh, maxX = -1, maxY = -1, count = 0;
+  for (let y = 0, i = 0; y < mh; y++) for (let x = 0; x < mw; x++, i++) {
+    const a = smooth(0.3, 0.7, 1 - f[i]); const v = Math.round(a * 255);
+    const o = i * 4; md.data[o] = md.data[o + 1] = md.data[o + 2] = 255; md.data[o + 3] = v;
+    if (v > 40) { count++; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  }
+  res.confidenceMasks.forEach((m) => m.close()); res.close?.();
+  if (count < mw * mh * 0.01) throw new Error('noperson');
+  const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh; mc.getContext('2d').putImageData(md, 0, 0);
+  const out = document.createElement('canvas'); out.width = w; out.height = h;
+  const ox = out.getContext('2d'); ox.drawImage(src, 0, 0); ox.globalCompositeOperation = 'destination-in';
+  ox.imageSmoothingQuality = 'high'; ox.drawImage(mc, 0, 0, w, h);
+  // crop to subject
+  const sx = w / mw, sy = h / mh, pad = Math.round(Math.max(w, h) * 0.02);
+  const bx = Math.max(0, Math.floor(minX * sx) - pad), by = Math.max(0, Math.floor(minY * sy) - pad);
+  const bw = Math.min(w, Math.ceil((maxX + 1) * sx) + pad) - bx, bh = Math.min(h, Math.ceil((maxY + 1) * sy) + pad) - by;
+  const cut = document.createElement('canvas'); cut.width = bw; cut.height = bh;
+  cut.getContext('2d').drawImage(out, bx, by, bw, bh, 0, 0, bw, bh);
+  return { cut, line: makeOutline(cut) };
+}
+function makeOutline(cut) {
+  const w = cut.width, h = cut.height, r = Math.max(3, Math.round(Math.min(w, h) * 0.007));
+  const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+  const sx = sil.getContext('2d'); sx.drawImage(cut, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#F3DDB0'; sx.fillRect(0, 0, w, h);
+  const o = document.createElement('canvas'); o.width = w; o.height = h; const ox = o.getContext('2d');
+  for (let k = 0; k < 16; k++) { const t = (k / 16) * Math.PI * 2; ox.drawImage(sil, Math.cos(t) * r, Math.sin(t) * r); }
+  ox.globalCompositeOperation = 'destination-out'; ox.drawImage(sil, 0, 0);
+  // dashes: keep diagonal bands only
+  const p = document.createElement('canvas'), d = r * 8; p.width = p.height = d;
+  const px = p.getContext('2d'); px.strokeStyle = '#000'; px.lineWidth = d * 0.42;
+  for (const off of [-d, 0, d]) { px.beginPath(); px.moveTo(off, d); px.lineTo(off + d, 0); px.stroke(); }
+  ox.globalCompositeOperation = 'destination-in'; ox.fillStyle = ox.createPattern(p, 'repeat'); ox.fillRect(0, 0, w, h);
+  return o;
+}
+
+/* ---------------- import flow ---------------- */
+let pending = null;
+$('file').onchange = async (e) => {
+  const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+  pending = null; editing = false; renderLib();
+  const { img, url } = await loadImage(file).catch(() => ({}));
+  if (!img) { toast('That photo could not be opened'); return; }
+  $('impOrig').src = url; $('impOrig').style.opacity = 1; $('impCut').style.opacity = 0; $('impChecker').style.opacity = 0;
+  $('impSeg').style.visibility = 'hidden'; $('impName').value = `Pose ${poses.length + 1}`;
+  $('impSave').disabled = $('impShoot').disabled = true;
+  $('impStatus').style.display = 'flex'; $('impStage').classList.add('busy');
+  $('impStatusT').textContent = segP ? 'Isolating the subject…' : 'Waking up on-device AI…';
+  show('imp');
+  try {
+    await new Promise((r) => setTimeout(r, 350));
+    const t0 = performance.now();
+    await getSegmenter(); $('impStatusT').textContent = 'Isolating the subject…';
+    const { cut, line } = await cutOut(img);
+    await new Promise((r) => setTimeout(r, Math.max(0, 900 - (performance.now() - t0))));
+    const [cutB, lineB, thumbB] = await Promise.all([toBlob(cut), toBlob(line), toBlob(toCanvas(img, 500), 'image/jpeg', 0.85)]);
+    pending = { cutB, lineB, thumbB, w: cut.width, h: cut.height };
+    $('impCut').src = URL.createObjectURL(cutB);
+    await $('impCut').decode().catch(() => {});
+    $('impStage').classList.remove('busy'); $('impStatus').style.display = 'none';
+    setImpView('cut'); $('impSeg').style.visibility = 'visible';
+    $('impSave').disabled = $('impShoot').disabled = false;
+  } catch (err) {
+    console.error(err);
+    $('impStage').classList.remove('busy');
+    $('impStatusT').textContent = err.message === 'noperson' ? 'No person found in this photo' : 'Could not process. Check your connection and try again';
+    $('impStatus').querySelector('.dot').style.background = '#FF8A7A';
+  }
+};
+function setImpView(v) {
+  $('impOrig').style.opacity = v === 'orig' ? 1 : 0; $('impCut').style.opacity = v === 'cut' ? 1 : 0;
+  $('impChecker').style.opacity = v === 'cut' ? .35 : 0;
+  $('impSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+}
+$('impSeg').onclick = (e) => { const b = e.target.closest('button'); if (b) setImpView(b.dataset.v); };
+$('impClose').onclick = () => { hide('imp'); pending = null; };
+async function savePending() {
+  if (!pending) return null;
+  const p = { id: crypto.randomUUID?.() ?? String(Date.now()), name: $('impName').value.trim() || `Pose ${poses.length + 1}`,
+    created: Date.now(), cut: pending.cutB, line: pending.lineB, thumb: pending.thumbB, w: pending.w, h: pending.h };
+  await DB.put(p); poses.unshift(p); pending = null; renderLib(); return p;
+}
+$('impSave').onclick = async () => { const p = await savePending(); if (p) { hide('imp'); toast('Saved to your poses'); if (!$('cam').classList.contains('hidden')) { current = p.id; renderStrip(); applyPose(); } } };
+$('impShoot').onclick = async () => { const p = await savePending(); if (p) { current = p.id; hide('imp'); if ($('cam').classList.contains('hidden')) openCamera(); else { renderStrip(); applyPose(); } } };
+
+/* ---------------- camera ---------------- */
+const st = { facing: 'environment', stream: null, opacity: 0.45, mode: 'both', grid: true, timer: 0, flip: false, x: 0, y: 0, s: 1, base: null };
+try { Object.assign(st, JSON.parse(localStorage.getItem('obsession-cam') || '{}'), { stream: null, base: null, x: 0, y: 0, s: 1 }); } catch {}
+const saveCam = () => { try { localStorage.setItem('obsession-cam', JSON.stringify({ facing: st.facing, opacity: st.opacity, mode: st.mode, grid: st.grid, timer: st.timer })); } catch {} };
+
+async function startStream() {
+  stopStream();
+  const v = $('video'); $('camMsg').style.display = 'none';
+  try {
+    st.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: st.facing, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    v.srcObject = st.stream; v.classList.toggle('mirror', st.facing === 'user'); await v.play().catch(() => {});
+  } catch (e) {
+    console.error(e);
+    const m = $('camMsg'); m.style.display = 'block';
+    m.innerHTML = '<b>Camera unavailable</b>Allow camera access for this app in <i>Settings › Safari › Camera</i>, then reopen Obsession.';
+  }
+}
+function stopStream() { st.stream?.getTracks().forEach((t) => t.stop()); st.stream = null; }
+
+function openCamera() {
+  show('cam'); renderStrip(); applyPose(); applyUI(); startStream();
+  const h = $('hint'); h.style.opacity = 1; setTimeout(() => (h.style.opacity = 0), 3500);
+}
+$('camClose').onclick = () => { stopStream(); hide('cam'); };
+document.addEventListener('visibilitychange', () => {
+  if ($('cam').classList.contains('hidden')) return;
+  if (document.hidden) stopStream(); else startStream();
+});
+
+function renderStrip() {
+  const s = $('strip'); s.innerHTML = '';
+  const add = document.createElement('button'); add.className = 'add'; add.setAttribute('aria-label', 'Import a pose');
+  add.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  add.onclick = () => $('file').click(); s.appendChild(add);
+  poses.forEach((p) => {
+    const b = document.createElement('button'); b.className = p.id === current ? 'on' : ''; b.setAttribute('aria-label', p.name);
+    const i = document.createElement('img'); i.src = urlOf(p).cut; i.alt = ''; b.appendChild(i);
+    b.onclick = () => { current = p.id; s.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); applyPose(); };
+    s.appendChild(b);
+  });
+  s.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function applyPose() {
+  const p = poses.find((x) => x.id === current);
+  const o = $('ovl');
+  if (!p) { o.style.display = 'none'; $('poseChip').textContent = poses.length ? 'Choose a pose' : 'Import a pose first'; return; }
+  o.style.display = 'block'; $('poseChip').textContent = p.name;
+  $('ovlCut').src = urlOf(p).cut; $('ovlLine').src = urlOf(p).line;
+  const W = innerWidth, H = innerHeight; const k = Math.min((W * 0.94) / p.w, (H * 0.72) / p.h);
+  const w = p.w * k, h = p.h * k; o.style.width = w + 'px'; o.style.height = h + 'px';
+  st.base = { x: (W - w) / 2, y: H * 0.86 - h }; st.x = 0; st.y = 0; st.s = 1; applyXf();
+}
+function applyXf() { if (!st.base) return; $('ovl').style.transform = `translate(${st.base.x + st.x}px,${st.base.y + st.y}px) scale(${st.s})`; }
+function applyUI() {
+  const op = st.opacity;
+  $('vfill').style.height = op * 100 + '%'; $('vval').textContent = Math.round(op * 100) + '%'; $('vslider').setAttribute('aria-valuenow', Math.round(op * 100));
+  $('ovlCut').style.opacity = st.mode === 'line' ? 0 : op;
+  $('ovlLine').style.opacity = st.mode === 'photo' ? 0 : (st.mode === 'line' ? Math.max(op, 0.35) : Math.min(1, op + 0.35));
+  $('modes').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === st.mode));
+  $('thirds').classList.toggle('on', st.grid); $('gridBtn').classList.toggle('on', st.grid);
+  $('timerBtn').classList.toggle('on', st.timer > 0);
+  $('timerBtn').innerHTML = st.timer ? `<span style="font-size:14px;font-weight:600">${st.timer}s</span>` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
+  $('ovl').classList.toggle('flip', st.flip); $('flipOvl').classList.toggle('on', st.flip);
+  saveCam();
+}
+$('modes').onclick = (e) => { const b = e.target.closest('button'); if (b) { st.mode = b.dataset.m; applyUI(); } };
+$('gridBtn').onclick = () => { st.grid = !st.grid; applyUI(); };
+$('timerBtn').onclick = () => { st.timer = st.timer === 0 ? 3 : st.timer === 3 ? 10 : 0; applyUI(); toast(st.timer ? `Timer ${st.timer}s` : 'Timer off'); };
+$('flipOvl').onclick = () => { st.flip = !st.flip; applyUI(); };
+$('flipCam').onclick = () => { st.facing = st.facing === 'user' ? 'environment' : 'user'; saveCam(); startStream(); };
+
+// vertical opacity slider
+(() => {
+  const el = $('vslider'); let active = false;
+  const set = (ev) => { const r = el.getBoundingClientRect(); st.opacity = Math.min(1, Math.max(0, 1 - (ev.clientY - r.top) / r.height)); applyUI(); };
+  el.addEventListener('pointerdown', (e) => { active = true; el.setPointerCapture(e.pointerId); set(e); });
+  el.addEventListener('pointermove', (e) => active && set(e));
+  el.addEventListener('pointerup', () => (active = false)); el.addEventListener('pointercancel', () => (active = false));
+  el.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { st.opacity = Math.min(1, Math.max(0, st.opacity + (e.key === 'ArrowUp' ? .05 : -.05))); applyUI(); e.preventDefault(); } });
+})();
+
+// drag + pinch the overlay
+(() => {
+  const el = $('stage'); const pts = new Map(); let start = null, lastTap = 0;
+  const snap = () => { const a = [...pts.values()];
+    if (a.length === 1) return { cx: a[0].x, cy: a[0].y, d: 0 };
+    const [p, q] = a; return { cx: (p.x + q.x) / 2, cy: (p.y + q.y) / 2, d: Math.hypot(p.x - q.x, p.y - q.y) }; };
+  const begin = () => { start = { ...snap(), x: st.x, y: st.y, s: st.s }; };
+  el.addEventListener('pointerdown', (e) => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture(e.pointerId); begin();
+    if (pts.size === 1) { const now = Date.now(); if (now - lastTap < 300) { st.x = st.y = 0; st.s = 1; applyXf(); } lastTap = now; }
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId) || !start || !st.base) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const n = snap();
+    if (pts.size >= 2 && start.d) {
+      const s = Math.min(4, Math.max(0.3, start.s * (n.d / start.d)));
+      // keep the pinch midpoint fixed relative to the overlay
+      const ox = st.base.x + start.x, oy = st.base.y + start.y;
+      const lx = (start.cx - ox) / start.s, ly = (start.cy - oy) / start.s;
+      st.s = s; st.x = n.cx - lx * s - st.base.x; st.y = n.cy - ly * s - st.base.y;
+    } else { st.x = start.x + (n.cx - start.cx); st.y = start.y + (n.cy - start.cy); }
+    applyXf();
+  });
+  const end = (e) => { pts.delete(e.pointerId); if (pts.size) begin(); else start = null; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+})();
+addEventListener('resize', () => { if (!$('cam').classList.contains('hidden')) { const x = st.x, y = st.y, s = st.s; applyPose(); st.x = x; st.y = y; st.s = s; applyXf(); } });
+
+// capture
+let shooting = false, lastBlob = null;
+$('shutter').onclick = async () => {
+  if (shooting || !st.stream) return; shooting = true;
+  for (let n = st.timer; n > 0; n--) { const c = $('count'); c.textContent = n; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); await new Promise((r) => setTimeout(r, 1000)); }
+  const v = $('video'); const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  const x = c.getContext('2d'); if (st.facing === 'user') { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0);
+  const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  lastBlob = await toBlob(c, 'image/jpeg', 0.93); shooting = false;
+  const u = URL.createObjectURL(lastBlob);
+  $('lastShot').innerHTML = `<img alt="" src="${u}">`; $('prevImg').src = u; show('prev');
+};
+$('lastShot').onclick = () => { if (lastBlob) show('prev'); };
+$('retake').onclick = $('prevClose').onclick = () => hide('prev');
+$('saveShot').onclick = async () => {
+  if (!lastBlob) return;
+  const file = new File([lastBlob], `Obsession-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`, { type: 'image/jpeg' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  $('prevTip').textContent = 'Touch and hold the photo, then tap “Save to Photos”.';
+  toast('Touch and hold the photo to save');
+};
+
+/* ---------------- boot ---------------- */
+(async () => {
+  try { poses = (await DB.all()).sort((a, b) => b.created - a.created); } catch (e) { console.error(e); }
+  current = poses[0]?.id ?? null; renderLib();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // warm the AI in the background once the app is idle
+  setTimeout(() => getSegmenter().catch(() => {}), 2500);
+})();
+</script>
+</body>
+</html>
